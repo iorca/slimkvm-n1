@@ -1,0 +1,45 @@
+#!/bin/sh
+
+DAEMON=/opt/slimkvm/slimkvm
+CONFIG=/opt/slimkvm/config.yaml
+PIDFILE=/run/slimkvm.pid
+
+start() {
+    [ -x "$DAEMON" ] || exit 0
+
+    # Load MS2109 UVC/UAC drivers if built as modules
+    modprobe uvcvideo 2>/dev/null || true
+    modprobe snd-usb-audio 2>/dev/null || true
+
+    # Configure USB OTG Composite Gadget (HID keyboard/mouse + Mass Storage)
+    /opt/slimkvm/setup-gadget.sh >/var/log/slimkvm-gadget.log 2>&1 || true
+
+    # Wait briefly for /dev/video0 if MS2109 is still enumerating (200ms steps, max 5s)
+    i=0
+    while [ ! -e /dev/video0 ] && [ "$i" -lt 25 ]; do
+        usleep 200000
+        i=$((i + 1))
+    done
+
+    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+        return 0
+    fi
+    mkdir -p /var/lib/slimkvm/iso /var/lib/slimkvm
+    cd /opt/slimkvm || exit 1
+    "$DAEMON" -config "$CONFIG" >/var/log/slimkvm.log 2>&1 &
+    echo $! > "$PIDFILE"
+}
+
+stop() {
+    if [ -f "$PIDFILE" ]; then
+        kill "$(cat "$PIDFILE")" 2>/dev/null || true
+        rm -f "$PIDFILE"
+    fi
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; start ;;
+    *) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

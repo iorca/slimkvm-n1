@@ -34,14 +34,14 @@ clean:
 	rm -rf bin/ dist/ web/dist web/node_modules
 	$(MAKE) -C encoder clean
 
-dist: cross-build
+dist: cross-build-arm64 encoder-arm64
 	mkdir -p dist/slimkvm/etc/init.d
-	cp bin/slimkvm-armv7 dist/slimkvm/slimkvm
-	@if [ -f bin/slimkvm-h264 ]; then cp bin/slimkvm-h264 dist/slimkvm/slimkvm-h264; fi
+	cp bin/slimkvm-arm64 dist/slimkvm/slimkvm
+	cp bin/slimkvm-h264-arm64 dist/slimkvm/slimkvm-h264
 	cp -r web/dist dist/slimkvm/web
-	cp config.yaml.example dist/slimkvm/config.yaml.example
-	cp deploy/rk3506/setup-gadget.sh dist/slimkvm/setup-gadget.sh
-	cp deploy/rk3506/etc/init.d/S40slimkvm-network dist/slimkvm/etc/init.d/
-	cp deploy/rk3506/etc/init.d/S95slimkvm dist/slimkvm/etc/init.d/
-	tar -czf dist/slimkvm-armv7.tar.gz -C dist slimkvm
-	@echo "Package created: dist/slimkvm-armv7.tar.gz"
+	cp config-n1.yaml.example dist/slimkvm/config.yaml.example
+	cp deploy/n1/setup-gadget.sh dist/slimkvm/setup-gadget.sh
+	cp deploy/n1/etc/init.d/S40slimkvm-network dist/slimkvm/etc/init.d/
+	cp deploy/n1/etc/init.d/S95slimkvm dist/slimkvm/etc/init.d/
+	tar -czf dist/slimkvm-arm64.tar.gz -C dist slimkvm
+	@echo "Package created: dist/slimkvm-arm64.tar.gz"
