@@ -7,6 +7,7 @@ audio_device: ""              # Auto-detects MS2109 ALSA UAC device when empty
 video_width: 1920
 video_height: 1080
 video_fps: 30
+encoder_threads: 6
 
 # USB OTG Composite HID Gadget (DWC3 on A311D/SM1)
 hid_keyboard: "/dev/hidg0"

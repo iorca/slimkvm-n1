@@ -10,6 +10,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strconv"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -36,6 +37,7 @@ type h264Client struct {
 type H264Broadcaster struct {
 	sm          *StreamManager
 	binPath     string
+	threads     int
 	mu          sync.Mutex
 	clients     map[int]*h264Client
 	nextID      int
@@ -63,10 +65,14 @@ func findEncoderBinary() string {
 	return "/opt/slimkvm/slimkvm-h264"
 }
 
-func NewH264Broadcaster(sm *StreamManager) *H264Broadcaster {
+func NewH264Broadcaster(sm *StreamManager, threads int) *H264Broadcaster {
+	if threads <= 0 {
+		threads = 3 // default: RK3506G2 3-core safe baseline
+	}
 	return &H264Broadcaster{
 		sm:      sm,
 		binPath: findEncoderBinary(),
+		threads: threads,
 		clients: make(map[int]*h264Client),
 	}
 }
@@ -184,8 +190,8 @@ func (b *H264Broadcaster) runEncoderLoop(stopCh chan struct{}) {
 		default:
 		}
 
-		// 参数: fps=30, base_qp=25, threads=3（双线程并行JPEG解码 + 3核NEON切片编码 + 16.5ms预算稳锁30fps + 原准色彩）
-		cmd := exec.Command(b.binPath, "30", "25", "3")
+		// 参数: fps=30, base_qp=25, threads=<board cores>（双线程并行JPEG解码 + NEON切片编码 + 16.5ms预算稳锁30fps + 原准色彩）
+		cmd := exec.Command(b.binPath, "30", "25", strconv.Itoa(b.threads))
 		cmd.Stderr = os.Stderr
 		stdin, err := cmd.StdinPipe()
 		if err != nil {

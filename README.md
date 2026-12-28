@@ -37,6 +37,8 @@ The SlimKVM software stack (Go server + H.264 encoder + web frontend) is **pure 
 
 **Deploy:** unpack `slimkvm-arm64.tar.gz` to `/opt/slimkvm`, plug an **MS2109** into a USB **host** port (`/dev/video0`), then `/opt/slimkvm/etc/init.d/S95slimkvm start`. Board-specific configs ship alongside the default: `config-a311d.yaml.example`, `config-rk3568.yaml.example` (N1 is the default `config.yaml.example`). Enable the `atx` section only after checking your carrier board's GPIO pinout.
 
+**Encoder threads** (H.264 software encode, `libx264` slice threads): N1 `4`, A311D `6` (4×A53+2×A73), RK3568 `4` — set via `encoder_threads` in the config (default `0` = auto 3, the RK3506G2 baseline). All three SoCs lack a VPU encoder, so the software encoder is the design; more cores = more slice-encode headroom.
+
 ---
 
 ## Key Features

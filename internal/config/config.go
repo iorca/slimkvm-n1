@@ -34,6 +34,7 @@ type Config struct {
 	VideoWidth      int           `yaml:"video_width"`
 	VideoHeight     int           `yaml:"video_height"`
 	VideoFPS        int           `yaml:"video_fps"`
+	EncoderThreads  int           `yaml:"encoder_threads"` // 0 = auto (3)
 	HIDKeyboard     string        `yaml:"hid_keyboard"`
 	HIDMouse        string        `yaml:"hid_mouse"`
 	MouseAbsolute   bool          `yaml:"mouse_absolute"`
@@ -58,6 +59,7 @@ func Load(path string) (*Config, error) {
 		VideoWidth:    1920,
 		VideoHeight:   1080,
 		VideoFPS:      30,
+		EncoderThreads: 0, // 0 = auto (3)
 		HIDKeyboard:   "/dev/hidg0",
 		HIDMouse:      "/dev/hidg1",
 		MouseAbsolute: true,

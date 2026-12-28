@@ -552,7 +552,7 @@ func main() {
 		}()
 	})
 
-	h264Broadcaster := video.NewH264Broadcaster(streamMgr)
+	h264Broadcaster := video.NewH264Broadcaster(streamMgr, cfg.EncoderThreads)
 	var vmediaHandler *vmedia.VMediaHandler
 	var udiskHandler *vmedia.UDiskHandler
 	eventHub := ws.NewEventHub(func() map[string]any {
