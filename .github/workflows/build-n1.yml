@@ -11,7 +11,7 @@ on:
       - 'web/**'
       - 'go.mod'
       - 'go.sum'
-      - '.github/workflows/build-n1-arm64.yml'
+      - '.github/workflows/build-n1.yml'
 
 jobs:
   build:
@@ -38,19 +38,8 @@ jobs:
           # Enable arm64 multiarch — amd64 stanza keeps archive.ubuntu.com,
           # arm64 stanza must use ports.ubuntu.com (archive/security have no arm64)
           sudo dpkg --add-architecture arm64
-          sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<'EOF'
-Types: deb
-URIs: http://archive.ubuntu.com/ubuntu
-Suites: noble noble-updates noble-backports
-Components: main universe restricted multiverse
-Architectures: amd64
-
-Types: deb
-URIs: http://ports.ubuntu.com/ubuntu-ports
-Suites: noble noble-updates noble-backports noble-security
-Components: main universe restricted multiverse
-Architectures: arm64
-EOF
+          printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: noble noble-updates noble-backports\nComponents: main universe restricted multiverse\nArchitectures: amd64\n\nTypes: deb\nURIs: http://ports.ubuntu.com/ubuntu-ports\nSuites: noble noble-updates noble-backports noble-security\nComponents: main universe restricted multiverse\nArchitectures: arm64\n' | \
+            sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null
           sudo apt-get update -y
           sudo apt-get install -y libturbojpeg0-dev:arm64 libx264-dev:arm64
           # Extract ARM64 .so and headers into a sysroot for cross-linking
