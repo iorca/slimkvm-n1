@@ -1,7 +1,7 @@
 CC ?= aarch64-linux-gnu-gcc
 SYSROOT ?=
 # ARM64 (Cortex-A53 on S905D): drop ARMv7-only flags (-mfpu, -mfloat-abi)
-CFLAGS ?= -O3 -mcpu=cortex-a53 -mtune=cortex-a53 -ffast-math -Wall
+CFLAGS ?= -O3 -mcpu=cortex-a53 -ffast-math -Wall
 LDFLAGS ?= -lturbojpeg -lx264 -lpthread -lm
 
 ifneq ($(SYSROOT),)
