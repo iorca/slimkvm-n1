@@ -101,10 +101,3 @@ jobs:
           name: slimkvm-arm64
           path: ${{ env.PACKAGE }}
           retention-days: 30
-
-      - name: Upload to Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ env.PACKAGE }}
-          generate_release_notes: true
