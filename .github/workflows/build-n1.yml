@@ -45,10 +45,14 @@ jobs:
           # Extract ARM64 .so and headers into a sysroot for cross-linking
           SYSROOT=$PWD/sysroot
           mkdir -p $SYSROOT/usr/{lib,include}
-          # ARM64 multiarch headers live under /usr/include/aarch64-linux-gnu/
-          cp /usr/include/aarch64-linux-gnu/turbojpeg.h $SYSROOT/usr/include/ 2>/dev/null || true
-          cp /usr/include/aarch64-linux-gnu/x264.h $SYSROOT/usr/include/ 2>/dev/null || true
-          cp /usr/include/aarch64-linux-gnu/x264_config.h $SYSROOT/usr/include/ 2>/dev/null || true
+          # Headers: turbojpeg.h/x264.h are arch-independent (/usr/include);
+          # x264_config.h is arm64-specific (/usr/include/aarch64-linux-gnu).
+          # Copy from both locations (union).
+          for h in turbojpeg.h x264.h x264_config.h; do
+            for d in /usr/include /usr/include/aarch64-linux-gnu; do
+              [ -f "$d/$h" ] && cp "$d/$h" $SYSROOT/usr/include/ && break
+            done
+          done
           find /usr/lib/aarch64-linux-gnu \( -name 'libturbojpeg*' -o -name 'libx264*' \) | while read f; do
             cp "$f" $SYSROOT/usr/lib/
           done
