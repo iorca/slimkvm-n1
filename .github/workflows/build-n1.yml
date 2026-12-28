@@ -1,0 +1,115 @@
+name: Build SlimKVM for Phicomm N1 (ARM64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'encoder/**'
+      - 'web/**'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/build-n1-arm64.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Install aarch64 cross toolchain + ARM64 libs
+        run: |
+          set -e
+          sudo apt-get update -y
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu qemu-user-static binfmt-support
+          # Enable arm64 multiarch — amd64 stanza keeps archive.ubuntu.com,
+          # arm64 stanza must use ports.ubuntu.com (archive/security have no arm64)
+          sudo dpkg --add-architecture arm64
+          sudo tee /etc/apt/sources.list.d/ubuntu.sources > /dev/null <<'EOF'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+Architectures: amd64
+
+Types: deb
+URIs: http://ports.ubuntu.com/ubuntu-ports
+Suites: noble noble-updates noble-backports noble-security
+Components: main universe restricted multiverse
+Architectures: arm64
+EOF
+          sudo apt-get update -y
+          sudo apt-get install -y libturbojpeg0-dev:arm64 libx264-dev:arm64
+          # Extract ARM64 .so and headers into a sysroot for cross-linking
+          SYSROOT=$PWD/sysroot
+          mkdir -p $SYSROOT/usr/{lib,include}
+          cp -r /usr/include/turbojpeg.h $SYSROOT/usr/include/ 2>/dev/null || true
+          cp -r /usr/include/x264.h $SYSROOT/usr/include/ 2>/dev/null || true
+          find /usr/lib/aarch64-linux-gnu \( -name 'libturbojpeg*' -o -name 'libx264*' \) | while read f; do
+            cp "$f" $SYSROOT/usr/lib/
+          done
+          # Copy transitive deps
+          for lib in libjpeg.so.8 libz.so.1 libgcc_s.so.1 libc.so.6 libm.so.6 libpthread.so.0; do
+            find /usr/lib/aarch64-linux-gnu -name "${lib}*" 2>/dev/null | head -1 | while read f; do
+              cp "$f" $SYSROOT/usr/lib/
+            done
+          done
+          echo "SYSROOT=$SYSROOT" >> $GITHUB_ENV
+          ls -la $SYSROOT/usr/lib/ | head -20
+
+      - name: Build frontend
+        run: |
+          cd web
+          npm install
+          npm run build
+
+      - name: Cross-compile Go backend (ARM64)
+        run: |
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 \
+            go build -trimpath -ldflags='-s -w' \
+            -o bin/slimkvm-arm64 ./cmd/slimkvm
+
+      - name: Cross-compile H.264 encoder (ARM64)
+        run: |
+          make -C encoder -f Makefile.aarch64 SYSROOT=${{ env.SYSROOT }}
+
+      - name: Package
+        run: |
+          mkdir -p dist/slimkvm/etc/init.d
+          cp bin/slimkvm-arm64 dist/slimkvm/slimkvm
+          cp bin/slimkvm-h264-arm64 dist/slimkvm/slimkvm-h264
+          cp -r web/dist dist/slimkvm/web
+          cp config.yaml.example dist/slimkvm/config.yaml.example
+          # Use N1 (DWC3 OTG) gadget setup — placeholder until adapted
+          cp deploy/rk3506/setup-gadget.sh dist/slimkvm/setup-gadget.sh
+          cp deploy/rk3506/etc/init.d/S40slimkvm-network dist/slimkvm/etc/init.d/
+          cp deploy/rk3506/etc/init.d/S95slimkvm dist/slimkvm/etc/init.d/
+          tar -czf dist/slimkvm-arm64.tar.gz -C dist slimkvm
+          echo "PACKAGE=dist/slimkvm-arm64.tar.gz" >> $GITHUB_ENV
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: slimkvm-arm64
+          path: ${{ env.PACKAGE }}
+          retention-days: 30
+
+      - name: Upload to Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.PACKAGE }}
+          generate_release_notes: true

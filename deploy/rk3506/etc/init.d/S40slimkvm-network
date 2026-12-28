@@ -1,0 +1,60 @@
+#!/bin/sh
+
+MAC_FILE=/var/lib/slimkvm/mac
+
+valid_mac() {
+    case "$1" in
+        [0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]:[0-9a-fA-F][0-9a-fA-F]) return 0 ;;
+    esac
+    return 1
+}
+
+start() {
+    [ -e /sys/class/net/eth0 ] || return 0
+    mkdir -p /var/lib/slimkvm
+    hn=$(hostname 2>/dev/null | tr -d '[:space:]')
+    [ -z "$hn" ] || [ "$hn" = "(none)" ] && hn=slimkvm
+    mac=""
+    [ -r "$MAC_FILE" ] && mac=$(tr -d '[:space:]' < "$MAC_FILE")
+    if ! valid_mac "$mac"; then
+        seed=""
+        for f in /sys/devices/soc0/serial_number /proc/device-tree/serial-number /sys/class/net/eth0/address; do
+            if [ -r "$f" ]; then
+                seed=$(od -An -tx1 "$f" 2>/dev/null | tr -d ' \n')
+                [ -n "$seed" ] && break
+            fi
+        done
+        if [ -n "$seed" ] && command -v sha256sum >/dev/null 2>&1; then
+            hex=$(printf '%s' "$seed" | sha256sum | cut -c1-12)
+        else
+            hex=$(od -An -N6 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')
+        fi
+        [ "${#hex}" -lt 12 ] && hex=020000000001
+        mac="02:$(printf '%s' "$hex" | cut -c1-2):$(printf '%s' "$hex" | cut -c3-4):$(printf '%s' "$hex" | cut -c5-6):$(printf '%s' "$hex" | cut -c7-8):$(printf '%s' "$hex" | cut -c9-10)"
+        printf '%s\n' "$mac" > "$MAC_FILE"
+    fi
+    ip link set dev eth0 address "$mac" 2>/dev/null || true
+    (
+        [ -f /run/udhcpc.eth0.pid ] && kill "$(cat /run/udhcpc.eth0.pid)" 2>/dev/null || true
+        ip link set dev eth0 up 2>/dev/null || true
+        udhcpc -b -i eth0 -x hostname:"$hn" -p /run/udhcpc.eth0.pid >/var/log/udhcpc-eth0.log 2>&1 || true
+        i=0
+        while [ "$i" -lt 30 ]; do
+            ip route | grep -q '^default ' && break
+            sleep 1
+            i=$((i + 1))
+        done
+        if command -v ntpd >/dev/null 2>&1; then
+            ntpd -q -p pool.ntp.org >/var/log/ntpd-eth0.log 2>&1 || true
+        else
+            echo "ntpd not present in BusyBox" >/var/log/ntpd-eth0.log
+        fi
+    ) </dev/null >/dev/null 2>&1 &
+}
+
+case "$1" in
+    start) start ;;
+    stop) ;;
+    restart) start ;;
+    *) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

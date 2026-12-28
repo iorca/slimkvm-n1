@@ -1,0 +1,28 @@
+# Build artifacts
+bin/
+dist/
+web/dist/
+web/node_modules/
+encoder/slimkvm-h264
+*.o
+*.exe
+*.tar.gz
+*.img
+*.img.xz
+*.ubi
+*.ubifs
+
+# Runtime configuration & persistent user/key state
+config.yaml
+users.json
+shares.json
+apikeys.json
+*.tmp
+
+# OS & editor files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+.claude/

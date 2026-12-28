@@ -1,0 +1,298 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SlimKVM API",
+    "description": "REST API for SlimKVM (RK3506G2 KVM-over-IP). All non-public endpoints require either a JWT (Authorization: Bearer ...) obtained from /api/auth/login, or an API key (X-API-Key: sk_...). All responses are wrapped as {code, message, data}; code 0 = success.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "apiKeyAuth": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+    },
+    "schemas": {
+      "Response": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 0 },
+          "message": { "type": "string" },
+          "data": {}
+        },
+        "required": ["code"]
+      },
+      "VideoParams": {
+        "type": "object",
+        "properties": {
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "fps": { "type": "integer" },
+          "signal": { "type": "boolean" }
+        }
+      },
+      "ResolutionCap": {
+        "type": "object",
+        "properties": {
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "fps": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }, { "apiKeyAuth": [] }],
+  "tags": [
+    { "name": "auth", "description": "Authentication, users and API keys" },
+    { "name": "system", "description": "Process metadata and lifecycle" },
+    { "name": "video", "description": "Video capture parameters and snapshot" },
+    { "name": "hid", "description": "Keyboard / mouse REST equivalents" },
+    { "name": "atx", "description": "Power control" },
+    { "name": "storage", "description": "ISO storage and mount" },
+    { "name": "vmedia", "description": "Online (NBD) virtual media" }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Login with username/password, returns JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["username", "password"],
+            "properties": {
+              "username": { "type": "string" },
+              "password": { "type": "string" }
+            }
+          }}}
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": {
+          "schema": { "allOf": [
+            { "$ref": "#/components/schemas/Response" },
+            { "type": "object", "properties": { "data": { "type": "object", "properties": {
+              "token": { "type": "string" }, "expires_at": { "type": "integer" }
+            }}}}
+          ]}
+        }}}}
+      }
+    },
+    "/api/auth/logout": {
+      "post": { "tags": ["auth"], "summary": "Logout (client must discard token; JWT is stateless)", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/auth/me": {
+      "get": { "tags": ["auth"], "summary": "Current user info", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/auth/password": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Change own password",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["old_password","new_password"],
+          "properties": { "old_password": { "type": "string" }, "new_password": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/auth/users": {
+      "get": { "tags": ["auth"], "summary": "List users", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["auth"], "summary": "Create user",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["username","password"],
+          "properties": { "username": { "type": "string" }, "password": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/auth/users/{name}": {
+      "delete": {
+        "tags": ["auth"], "summary": "Delete user (cannot delete self)",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/auth/users/{name}/password": {
+      "post": {
+        "tags": ["auth"], "summary": "Set another user's password",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["new_password"], "properties": { "new_password": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/auth/apikeys": {
+      "get": { "tags": ["auth"], "summary": "List my API keys", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["auth"], "summary": "Create API key (full key returned only once)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "description": "human readable label" } }
+        }}}},
+        "responses": { "201": { "description": "Created — data contains {id, key}" } }
+      }
+    },
+    "/api/auth/apikeys/{id}": {
+      "delete": {
+        "tags": ["auth"], "summary": "Delete API key",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/system/info": {
+      "get": { "tags": ["system"], "summary": "Process and host info", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/system/restart": {
+      "post": { "tags": ["system"], "summary": "Exit the process (relies on systemd/supervisor to restart)", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/video/params": {
+      "get": { "tags": ["video"], "summary": "Current video parameters", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["video"], "summary": "Reconfigure resolution/fps",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "properties": { "width": { "type": "integer" }, "height": { "type": "integer" }, "fps": { "type": "integer" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/video/capabilities": {
+      "get": { "tags": ["video"], "summary": "Device-supported resolutions/fps", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/video/snapshot": {
+      "get": {
+        "tags": ["video"], "summary": "Single JPEG frame",
+        "responses": { "200": { "description": "JPEG", "content": { "image/jpeg": { "schema": { "type": "string", "format": "binary" } } } } }
+      }
+    },
+    "/api/video/streams": {
+      "get": { "tags": ["video"], "summary": "Available streaming modes and their websocket paths", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/hid/mode": {
+      "get": { "tags": ["hid"], "summary": "Mouse mode", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["hid"], "summary": "Switch mouse absolute/relative",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["absolute"], "properties": { "absolute": { "type": "boolean" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/hid/keyboard": {
+      "post": {
+        "tags": ["hid"], "summary": "Press a key combo (single shot)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "properties": {
+            "modifiers": { "type": "integer", "description": "USB HID modifier byte (LCtrl=0x01 LShift=0x02 LAlt=0x04 LGui=0x08 RCtrl=0x10 RShift=0x20 RAlt=0x40 RGui=0x80)" },
+            "key": { "type": "integer", "description": "USB HID scancode" },
+            "keys": { "type": "array", "items": { "type": "integer" }, "description": "up to 6 keys" },
+            "hold_ms": { "type": "integer", "description": "hold duration before auto-release; 0 means no auto release" }
+          }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/hid/keyboard/release": {
+      "post": { "tags": ["hid"], "summary": "Release all keys", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/hid/text": {
+      "post": {
+        "tags": ["hid"], "summary": "Type a UTF-8 string (US layout)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["text"], "properties": { "text": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/hid/mouse/move": {
+      "post": {
+        "tags": ["hid"], "summary": "Move mouse (absolute 0..32767 by default; pass relative=true for dx/dy)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "integer", "description": "absolute X 0..32767 OR dx if relative" },
+            "y": { "type": "integer", "description": "absolute Y 0..32767 OR dy if relative" },
+            "buttons": { "type": "integer", "description": "button bitmap (L=1 R=2 M=4)" },
+            "wheel": { "type": "integer", "description": "scroll wheel ±127" },
+            "relative": { "type": "boolean" }
+          }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/hid/mouse/button": {
+      "post": {
+        "tags": ["hid"], "summary": "Press/release a mouse button",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["button","pressed"],
+          "properties": { "button": { "type": "integer", "enum": [1,2,4] }, "pressed": { "type": "boolean" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/hid/mouse/scroll": {
+      "post": {
+        "tags": ["hid"], "summary": "Scroll wheel",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["delta"], "properties": { "delta": { "type": "integer" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/atx/state": {
+      "get": { "tags": ["atx"], "summary": "Power & HDD LED snapshot", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/atx/power": {
+      "post": {
+        "tags": ["atx"], "summary": "Press power button",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["action"], "properties": { "action": { "type": "string", "enum": ["short","long"] } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/atx/reset": {
+      "post": { "tags": ["atx"], "summary": "Press reset button (short)", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/storage/mode": {
+      "get": { "tags": ["storage"], "summary": "Mount mode info", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/storage/list": {
+      "get": { "tags": ["storage"], "summary": "List local ISOs and current mounted file (local/both mode)", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/storage/upload": {
+      "post": {
+        "tags": ["storage"], "summary": "Upload an ISO via multipart/form-data field 'file'",
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": {
+          "type": "object", "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/storage/mount": {
+      "post": {
+        "tags": ["storage"], "summary": "Mount an uploaded ISO",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["filename"], "properties": { "filename": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/storage/unmount": {
+      "post": { "tags": ["storage"], "summary": "Unmount current ISO", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/storage/delete": {
+      "post": {
+        "tags": ["storage"], "summary": "Delete an uploaded ISO",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["filename"], "properties": { "filename": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/vmedia/status": {
+      "get": { "tags": ["vmedia"], "summary": "Online (NBD) mount status", "responses": { "200": { "description": "OK" } } }
+    }
+  }
+}

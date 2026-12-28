@@ -1,0 +1,23 @@
+CC ?= aarch64-linux-gnu-gcc
+SYSROOT ?=
+# ARM64 (Cortex-A53 on S905D): drop ARMv7-only flags (-mfpu, -mfloat-abi)
+CFLAGS ?= -O3 -mcpu=cortex-a53 -mtune=cortex-a53 -ffast-math -Wall
+LDFLAGS ?= -lturbojpeg -lx264 -lpthread -lm
+
+ifneq ($(SYSROOT),)
+CFLAGS += --sysroot=$(SYSROOT)
+LDFLAGS += --sysroot=$(SYSROOT)
+endif
+
+OUT ?= ../bin/slimkvm-h264-arm64
+
+.PHONY: all clean
+
+all: $(OUT)
+
+$(OUT): slimkvm-h264.c
+	@mkdir -p $(dir $(OUT))
+	$(CC) $(CFLAGS) -o $(OUT) slimkvm-h264.c $(LDFLAGS)
+
+clean:
+	rm -f $(OUT)

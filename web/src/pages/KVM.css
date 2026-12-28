@@ -1,0 +1,256 @@
+.kvm-layout.ant-layout {
+  background: radial-gradient(ellipse at 50% 40%, #131c30 0%, #111827 50%, #0d1117 100%);
+  background-image: radial-gradient(ellipse at 50% 40%, #131c30 0%, #111827 50%, #0d1117 100%), radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+.kvm-layout .ant-layout {
+  background: transparent;
+}
+
+.kvm-header.ant-layout-header {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.kvm-header .ant-select-selector {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 6px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s;
+}
+
+.kvm-header .ant-select-selector:hover {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.kvm-header .ant-select-focused .ant-select-selector {
+  border-color: rgba(100, 160, 255, 0.4) !important;
+  box-shadow: 0 0 6px rgba(100, 160, 255, 0.15) !important;
+}
+
+.kvm-header .ant-select-arrow,
+.kvm-header .ant-select-selection-item {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.kvm-header .ant-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.kvm-header .ant-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.kvm-header .ant-btn-primary {
+  background: rgba(100, 160, 255, 0.2) !important;
+  border-color: rgba(100, 160, 255, 0.3) !important;
+}
+
+.kvm-header .ant-btn-primary:hover {
+  background: rgba(100, 160, 255, 0.3) !important;
+  border-color: rgba(100, 160, 255, 0.4) !important;
+}
+
+.kvm-sider.ant-layout-sider {
+  background: rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.kvm-sider .ant-collapse-header {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.kvm-sider .ant-collapse-content {
+  background: transparent !important;
+}
+
+.kvm-sider .ant-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.kvm-sider .ant-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.kvm-sider .ant-btn-primary {
+  background: rgba(100, 160, 255, 0.2) !important;
+  border-color: rgba(100, 160, 255, 0.3) !important;
+}
+
+.kvm-sider .ant-btn-primary:hover {
+  background: rgba(100, 160, 255, 0.3) !important;
+  border-color: rgba(100, 160, 255, 0.4) !important;
+}
+
+/* 全屏 RDP 风格顶部居中悬浮胶囊与工具条 */
+.kvm-fs-dock {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kvm-fs-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 14px;
+  border-radius: 0 0 10px 10px;
+  background: rgba(13, 17, 23, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  opacity: 0.36;
+  transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+.kvm-fs-pill:hover {
+  opacity: 1;
+  background: rgba(13, 17, 23, 0.8);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.kvm-fs-pill-handle {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.kvm-fs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 0 0 12px 12px;
+  background: rgba(13, 17, 23, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+  white-space: nowrap;
+}
+
+.kvm-fs-bar .ant-select-selector {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 6px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s;
+}
+
+.kvm-fs-bar .ant-select-selector:hover {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.kvm-fs-bar .ant-select-arrow,
+.kvm-fs-bar .ant-select-selection-item {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.kvm-fs-bar .ant-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.kvm-fs-bar .ant-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.kvm-fs-bar .ant-btn-primary {
+  background: rgba(100, 160, 255, 0.22) !important;
+  border-color: rgba(100, 160, 255, 0.35) !important;
+}
+
+.kvm-fs-bar .ant-btn-primary:hover {
+  background: rgba(100, 160, 255, 0.32) !important;
+  border-color: rgba(100, 160, 255, 0.45) !important;
+}
+
+/* 全屏右侧悬浮控制抽屉 */
+.kvm-fs-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 300px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  background: rgba(13, 17, 23, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
+}
+
+.kvm-fs-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kvm-fs-drawer-body {
+  flex: 1;
+  overflow: auto;
+}
+
+.kvm-fs-drawer .ant-collapse-header {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.kvm-fs-drawer .ant-collapse-content {
+  background: transparent !important;
+}
+
+.kvm-fs-drawer .ant-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.kvm-fs-drawer .ant-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.kvm-fs-drawer .ant-btn-primary {
+  background: rgba(100, 160, 255, 0.2) !important;
+  border-color: rgba(100, 160, 255, 0.3) !important;
+}

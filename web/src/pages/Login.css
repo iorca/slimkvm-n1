@@ -1,0 +1,87 @@
+.login-glass-input .ant-input-affix-wrapper {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.login-glass-input .ant-input-affix-wrapper:hover {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.login-glass-input .ant-input-affix-wrapper:focus,
+.login-glass-input .ant-input-affix-wrapper-focused {
+  border-color: rgba(100, 160, 255, 0.4) !important;
+  box-shadow: 0 0 8px rgba(100, 160, 255, 0.15) !important;
+}
+
+.login-glass-input .ant-input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.login-glass-input .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.login-glass-input .ant-input-prefix {
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.login-glass-input .ant-input-suffix .anticon {
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.login-glass-select .ant-select-selector {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.login-glass-select .ant-select-selector:hover {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.login-glass-select.ant-select-focused .ant-select-selector {
+  border-color: rgba(100, 160, 255, 0.4) !important;
+  box-shadow: 0 0 8px rgba(100, 160, 255, 0.15) !important;
+}
+
+.login-glass-select .ant-select-arrow {
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.login-glass-select .ant-select-selection-item {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.login-glass-btn.ant-btn {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+
+.login-glass-btn.ant-btn:hover {
+  background: rgba(0, 0, 0, 0.5) !important;
+  border-color: rgba(100, 160, 255, 0.3) !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.login-glass-btn.ant-btn:active {
+  background: rgba(0, 0, 0, 0.6) !important;
+  border-color: rgba(100, 160, 255, 0.5) !important;
+}
