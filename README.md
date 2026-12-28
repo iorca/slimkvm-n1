@@ -25,6 +25,20 @@ Full BIOS-level video, audio, USB keyboard/mouse, ATX power control, multi-gigab
 
 ---
 
+## ARM64 Port: Phicomm N1 / Amlogic A311D / Rockchip RK3568
+
+The SlimKVM software stack (Go server + H.264 encoder + web frontend) is **pure C/Go with zero NEON intrinsics** in the encoder — it cross-compiles cleanly to **ARM64 (aarch64)**. One build (`slimkvm-arm64.tar.gz` from the `build-n1.yml` GitHub Actions workflow) runs on all three boards below. The H.264 encoder uses `libturbojpeg` + `libx264` (software encode — none of these SoCs has a VPU *encoder*).
+
+| Board | SoC | Notes |
+| --- | --- | --- |
+| Phicomm N1 | Amlogic S905D (meson-gxl) | DWC3 OTG gadget; no ATX GPIO wiring on PCB (atx disabled) |
+| Amlogic A311D boards | A311D/SM1 (Cortex-A53+A73) | DWC3 OTG; ATX GPIOs board-specific (atx disabled until wired) |
+| RK3568 boards | RK3568 (Cortex-A55) | DWC2/musb-hdrc OTG; ATX GPIOs board-specific (atx disabled until wired) |
+
+**Deploy:** unpack `slimkvm-arm64.tar.gz` to `/opt/slimkvm`, plug an **MS2109** into a USB **host** port (`/dev/video0`), then `/opt/slimkvm/etc/init.d/S95slimkvm start`. Board-specific configs ship alongside the default: `config-a311d.yaml.example`, `config-rk3568.yaml.example` (N1 is the default `config.yaml.example`). Enable the `atx` section only after checking your carrier board's GPIO pinout.
+
+---
+
 ## Key Features
 
 - **Dual-Engine Low-Latency Video (`MJPEG` + `H.264` MSE / `WebRTC`)**

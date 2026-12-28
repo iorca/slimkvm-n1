@@ -1,0 +1,35 @@
+listen: ":8080"
+mdns_hostname: "slimkvm"      # Enables http://slimkvm.local:8080 on the LAN (set "off" to disable)
+
+# Video & Audio capture (MacroSilicon MS2109 UVC + UAC, USB host port)
+video_device: "/dev/video0"
+audio_device: ""              # Auto-detects MS2109 ALSA UAC device when empty
+video_width: 1920
+video_height: 1080
+video_fps: 30
+
+# USB OTG Composite HID Gadget (DWC2/musb-hdrc on RK3568, auto-discovered)
+hid_keyboard: "/dev/hidg0"
+hid_mouse: "/dev/hidg1"
+mouse_absolute: true
+
+# Authentication (leave jwt_secret as "change-me" to generate an ephemeral random secret on boot)
+jwt_secret: "change-me"
+users_file: "/var/lib/slimkvm/users.json"
+default_user: "admin"
+default_password: "admin"
+
+# ATX Power & Status LED GPIO — board-specific wiring.
+# RK3568 boards (e.g. Radxa Rock 3A/3B, Banana Pi BPI-R3) expose GPIO via
+# pinctrl; power/reset/LED pads are unpopulated on many carrier boards.
+# Set enabled: true + pins only after checking your board's pinout.
+atx:
+  enabled: false
+
+# USB OTG Dual-LUN Mass Storage & Zero-Storage Virtual Media (Pure-Go NBD)
+storage:
+  mount_mode: "online"        # "online" (zero-storage browser NBD) | "local" | "both"
+  gadget_lun: "/sys/kernel/config/usb_gadget/slimkvm/functions/mass_storage.usb0/lun.0/file"
+  shared_gadget_lun: "/sys/kernel/config/usb_gadget/slimkvm/functions/mass_storage.usb0/lun.1/file"
+  iso_dir: "/var/lib/slimkvm/iso"
+  max_upload_size: 10737418240

@@ -40,6 +40,8 @@ dist: cross-build-arm64 encoder-arm64
 	cp bin/slimkvm-h264-arm64 dist/slimkvm/slimkvm-h264
 	cp -r web/dist dist/slimkvm/web
 	cp config-n1.yaml.example dist/slimkvm/config.yaml.example
+	cp config-a311d.yaml.example dist/slimkvm/config-a311d.yaml.example
+	cp config-rk3568.yaml.example dist/slimkvm/config-rk3568.yaml.example
 	cp deploy/n1/setup-gadget.sh dist/slimkvm/setup-gadget.sh
 	cp deploy/n1/etc/init.d/S40slimkvm-network dist/slimkvm/etc/init.d/
 	cp deploy/n1/etc/init.d/S95slimkvm dist/slimkvm/etc/init.d/
